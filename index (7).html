@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vågagenten · Svenska Kusten</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0f14;--bg2:#111720;--bg3:#161d28;--card:#1a2232;
+  --border:#243040;--border2:#2e3d52;
+  --accent:#00c8ff;--green:#22d47a;--yellow:#f5c842;--orange:#ff7b2e;--red:#ff3b3b;
+  --text:#e2eaf5;--muted:#6b8099;--dim:#3d5268;
+  --font:'Barlow Condensed',sans-serif;--body:'Barlow',sans-serif;
+}
+html,body{min-height:100vh;background:var(--bg);font-family:var(--body);color:var(--text);font-size:15px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── TOP NAV ── */
+nav{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:0 24px;height:56px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+}
+.logo{font-family:var(--font);font-size:22px;font-weight:800;letter-spacing:.08em;color:#fff}
+.logo span{color:var(--accent)}
+.nav-right{display:flex;gap:6px}
+.nav-spot{
+  padding:6px 14px;border-radius:4px;font-size:13px;font-family:var(--font);
+  font-weight:600;letter-spacing:.05em;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  transition:all .18s;
+}
+.nav-spot:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.nav-spot.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* ── HERO BAND ── */
+#hero{
+  background:linear-gradient(180deg,#0d1c2e 0%,var(--bg2) 100%);
+  border-bottom:1px solid var(--border);
+  padding:28px 24px 0;
+}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.spot-title{font-family:var(--font);font-size:38px;font-weight:800;letter-spacing:.04em;color:#fff;line-height:1}
+.spot-sub{font-size:13px;color:var(--muted);margin-top:4px;font-family:var(--body)}
+.rating-box{text-align:center}
+.rating-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.18em;margin-bottom:6px;font-family:var(--font)}
+.rating-stars{display:flex;gap:3px;justify-content:center;margin-bottom:4px}
+.star{width:18px;height:18px}
+.rating-word{font-family:var(--font);font-size:16px;font-weight:700;letter-spacing:.05em}
+
+/* ── DAY STRIP ── */
+#daystrip{
+  display:flex;gap:0;border-top:1px solid var(--border);
+  overflow-x:auto;scrollbar-width:none;
+}
+#daystrip::-webkit-scrollbar{display:none}
+.day-tab{
+  flex:1;min-width:90px;padding:14px 10px 12px;text-align:center;
+  border-right:1px solid var(--border);cursor:pointer;
+  transition:background .15s;position:relative;
+}
+.day-tab:hover{background:rgba(255,255,255,.04)}
+.day-tab.active{background:var(--bg3)}
+.day-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--accent)}
+.dt-name{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.day-tab.active .dt-name{color:var(--text)}
+.dt-wave{font-family:var(--font);font-size:20px;font-weight:800;color:#fff;line-height:1;margin-bottom:2px}
+.dt-wind{font-size:11px;color:var(--muted)}
+.dt-bar{margin:6px auto 0;width:32px;height:4px;border-radius:2px}
+
+/* ── MAIN LAYOUT ── */
+#main{max-width:1200px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+@media(max-width:900px){#main{grid-template-columns:1fr}}
+
+/* ── SECTION CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px;animation:fadeIn .4s ease both}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:var(--font);font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.card-body{padding:18px}
+
+/* ── HOUR TABLE ── */
+.hour-table{width:100%;border-collapse:collapse}
+.hour-table th{font-family:var(--font);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 10px 10px;text-align:left;border-bottom:1px solid var(--border)}
+.hour-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;vertical-align:middle}
+.hour-table tr:last-child td{border-bottom:none}
+.hour-table tr:hover td{background:rgba(255,255,255,.03)}
+.hour-table tr.now-row td{background:rgba(0,200,255,.05)}
+.hour-table tr.now-row td:first-child{border-left:2px solid var(--accent)}
+.ht-time{font-family:var(--font);font-weight:600;font-size:14px;color:var(--text);white-space:nowrap}
+.ht-wave{font-family:var(--font);font-size:22px;font-weight:800;color:#fff;line-height:1}
+.ht-wave small{font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+.ht-period{font-family:var(--font);font-size:16px;font-weight:600;color:var(--text)}
+.ht-period small{font-size:11px;color:var(--muted)}
+.ht-wind{display:flex;align-items:center;gap:6px;font-family:var(--font);font-size:15px;font-weight:600}
+.wind-arrow{display:inline-block;font-size:16px;transition:transform .3s}
+.ht-dir{font-size:12px;color:var(--muted);font-family:var(--body)}
+.cond-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-family:var(--font);font-size:12px;font-weight:700;letter-spacing:.06em}
+
+/* ── WIND CHART ── */
+.wind-chart{display:flex;gap:4px;align-items:flex-end;height:70px;padding:0 2px}
+.wc-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wc-bar-bg{width:100%;flex:1;display:flex;align-items:flex-end;position:relative}
+.wc-bar{width:100%;border-radius:2px 2px 0 0;transition:height .5s ease;min-height:3px}
+.wc-label{font-size:9px;color:var(--dim);text-align:center;white-space:nowrap;font-family:var(--font)}
+.wc-val{font-size:9px;color:var(--muted);text-align:center;font-family:var(--font);font-weight:600}
+
+/* ── SIDEBAR ── */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 12px;text-align:center}
+.ib-val{font-family:var(--font);font-size:24px;font-weight:800;color:#fff;margin-bottom:3px;line-height:1}
+.ib-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;font-family:var(--font)}
+
+/* ── COMPASS ── */
+.compass-wrap{display:flex;justify-content:center;padding:10px 0 4px}
+
+/* ── TIDE / CONDITION ── */
+.cond-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cond-row:last-child{border-bottom:none}
+.cond-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cond-label{font-size:12px;color:var(--muted);margin-bottom:2px;font-family:var(--font);letter-spacing:.06em;text-transform:uppercase}
+.cond-val{font-family:var(--font);font-size:16px;font-weight:700;color:#fff}
+
+/* ── LOADING / ERROR ── */
+.load-center{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px}
+.spin{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.load-txt{font-family:var(--font);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.err-msg{color:#ff6b6b;font-size:13px;text-align:center;padding:30px 20px}
+.err-msg small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+
+/* ── SPOTS DRAWER ── */
+#spots-bar{background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+#spots-bar::-webkit-scrollbar{display:none}
+.spots-inner{display:flex;gap:0;min-width:max-content}
+.spot-btn{
+  padding:12px 20px;font-family:var(--font);font-size:14px;font-weight:700;
+  letter-spacing:.06em;cursor:pointer;border:none;background:transparent;
+  color:var(--muted);border-bottom:3px solid transparent;transition:all .18s;
+  white-space:nowrap;
+}
+.spot-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.spot-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── LIVE DOT ── */
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--green);font-family:var(--font);letter-spacing:.1em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s ease-in-out infinite}
+
+footer{text-align:center;padding:32px 16px;color:var(--dim);font-size:11px;letter-spacing:.1em;border-top:1px solid var(--border);font-family:var(--font)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">VÅG<span>AGENTEN</span></div>
+  <div class="live"><div class="live-dot"></div>LIVE DATA</div>
+</nav>
+
+<!-- SPOT BUTTONS -->
+<div id="spots-bar">
+  <div class="spots-inner" id="spotBtns"></div>
+</div>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-top">
+    <div>
+      <div class="spot-title" id="heroTitle">—</div>
+      <div class="spot-sub" id="heroSub">Välj en plats ovan</div>
+    </div>
+    <div class="rating-box" id="ratingBox" style="display:none">
+      <div class="rating-label">Förhållanden</div>
+      <div class="rating-stars" id="ratingStars"></div>
+      <div class="rating-word" id="ratingWord"></div>
+    </div>
+  </div>
+  <div id="daystrip"></div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="leftCol">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Timprognos</span>
+        <span id="updatedAt" style="font-size:11px;color:var(--dim)"></span>
+      </div>
+      <div class="card-body" id="hourBody">
+        <div class="load-center"><div style="color:var(--muted);font-family:var(--font);font-size:13px;letter-spacing:.15em">VÄLJ EN PLATS FÖR ATT SE PROGNOS</div></div>
+      </div>
+    </div>
+    <div class="card" id="windCard" style="display:none">
+      <div class="card-head"><span class="card-title">Vindöversikt · idag</span></div>
+      <div class="card-body"><div class="wind-chart" id="windChart"></div></div>
+    </div>
+  </div>
+  <div id="rightCol">
+    <div class="card" id="sideCard" style="display:none">
+      <div class="card-head"><span class="card-title">Nu · <span id="sideTime"></span></span></div>
+      <div class="card-body">
+        <div class="info-grid" id="infoGrid"></div>
+        <div class="compass-wrap" id="compassWrap"></div>
+        <div id="condList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>VÅGAGENTEN · SMHI Open Data · Data uppdateras kontinuerligt · Kontrollera alltid SMHI innan du ger dig ut på vattnet</footer>
+
+<script>
+var SPOTS=[
+  {name:"Appeviken",    short:"APPEVIKEN",  lat:58.87,lon:11.12,region:"Bohuslän"},
+  {name:"Ringenäs",     short:"RINGENÄS",   lat:56.71,lon:12.74,region:"Halland"},
+  {name:"Skäret",       short:"SKÄRET",     lat:56.24,lon:12.56,region:"Skåne NV"},
+  {name:"Mölle",        short:"MÖLLE",      lat:56.28,lon:12.50,region:"Skåne NV"},
+  {name:"Kåseberga",   short:"KÅSEBERGA",  lat:55.38,lon:14.07,region:"Skåne SO"},
+  {name:"Baskemölla",  short:"BASKEMÖLLA", lat:55.51,lon:14.15,region:"Skåne Ö"},
+  {name:"Knäbäckhusen",short:"KNÄBÄCK",    lat:55.47,lon:14.17,region:"Skåne Ö"},
+  {name:"Torö",         short:"TORÖ",       lat:58.82,lon:17.85,region:"Södermanland"},
+];
+
+function windToWH(ws){
+  if(ws<1)return 0;if(ws<3)return 0.1;if(ws<5)return 0.2;
+  if(ws<8)return 0.5;if(ws<11)return 1.0;if(ws<14)return 1.5;
+  if(ws<17)return 2.5;if(ws<21)return 3.5;return 5.0;
+}
+function whScore(wh){
+  if(wh<0.3)return 1;if(wh<0.8)return 2;if(wh<1.5)return 3;if(wh<2.5)return 4;return 5;
+}
+function scoreColor(s){return["","#22d47a","#22d47a","#f5c842","#ff7b2e","#ff3b3b"][s]}
+function scoreWord(s){return["","FLAT","BRA","OKEJ","TUFFT","STORM"][s]}
+function scoreRating(s){return["","God","God","Okej","Krävande","Fara"][s]}
+function d2c(deg){
+  var d=((deg%360)+360)%360;
+  return["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSV","SV","VSV","V","VNV","NV","NNV"][Math.round(d/22.5)%16];
+}
+function windArrow(deg){
+  // arrow points in direction wind blows TO
+  return'<span class="wind-arrow" style="transform:rotate('+(deg+180)+'deg);display:inline-block">↑</span>';
+}
+function pillHtml(s){
+  var col=scoreColor(s);
+  var bg=col+'22';
+  return'<span class="cond-pill" style="background:'+bg+';color:'+col+'">'+scoreWord(s)+'</span>';
+}
+function stars(s){
+  // 1-5 score → 1-5 stars (filled)
+  var filled=s;var empty=5-s;
+  var h='';
+  for(var i=0;i<filled;i++) h+='<svg class="star" viewBox="0 0 20 20"><polygon points="10,1 12.9,7 19.5,7.6 14.5,12 16.2,18.5 10,15 3.8,18.5 5.5,12 0.5,7.6 7.1,7" fill="'+scoreColor(s)+'"/></svg>';
+  for(var i=0;i<empty;i++)  h+='<svg class="star" viewBox="0 0 20 20"><polygon points="10,1 12.9,7 19.5,7.6 14.5,12 16.2,18.5 10,15 3.8,18.5 5.5,12 0.5,7.6 7.1,7" fill="#243040"/></svg>';
+  return h;
+}
+function compass(deg){
+  var a=parseFloat(deg)||0;
+  var lbs=[["N",0],["Ö",90],["S",180],["V",270]];
+  var tx=lbs.map(function(p){
+    var r=(p[1]-90)*Math.PI/180,x=50+40*Math.cos(r),y=50+40*Math.sin(r);
+    return'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#6b8099" font-family="Barlow Condensed,sans-serif" font-weight="600">'+p[0]+'</text>';
+  }).join("");
+  return'<svg width="100" height="100" viewBox="0 0 100 100">'
+    +'<circle cx="50" cy="50" r="46" stroke="#243040" stroke-width="1" fill="none"/>'
+    +'<circle cx="50" cy="50" r="34" stroke="#1a2232" stroke-width="1" fill="none"/>'
+    +tx
+    +'<g transform="rotate('+a+',50,50)">'
+    +'<polygon points="50,8 54,50 50,62 46,50" fill="#00c8ff" opacity=".9"/>'
+    +'<polygon points="50,62 54,50 50,92 46,50" fill="#1a3a5c" opacity=".8"/>'
+    +'</g>'
+    +'<circle cx="50" cy="50" r="4" fill="#00c8ff" opacity=".7"/>'
+    +'</svg>';
+}
+
+// ── STATE ──
+var cache={};
+var selSpot=null;
+var selDay=0;
+var loadingSpot=null;
+
+// ── BUILD SPOT BUTTONS ──
+function buildSpotBtns(){
+  var c=document.getElementById("spotBtns");
+  c.innerHTML=SPOTS.map(function(s,i){
+    return'<button class="spot-btn" onclick="chooseSpot('+i+')">'+s.short+'</button>';
+  }).join("");
+}
+
+// ── CHOOSE SPOT ──
+function chooseSpot(i){
+  var spot=SPOTS[i];
+  selSpot=spot;selDay=0;
+  // update buttons
+  var btns=document.querySelectorAll(".spot-btn");
+  btns.forEach(function(b,j){b.classList.toggle("active",j===i)});
+  if(cache[spot.name]){renderAll(cache[spot.name]);}
+  else{showLoading();fetchSMHI(spot);}
+}
+
+// ── FETCH ──
+function fetchSMHI(spot){
+  loadingSpot=spot.name;
+  var url="https://opendata-download-metfcst.smhi.se/api/category/pmp3g/version/2/geotype/point/lon/"+spot.lon.toFixed(6)+"/lat/"+spot.lat.toFixed(6)+"/data.json";
+  fetch(url)
+  .then(function(r){if(!r.ok)throw new Error("SMHI "+r.status);return r.json();})
+  .then(function(json){
+    var parsed=parseSMHI(json);
+    cache[spot.name]=parsed;
+    loadingSpot=null;
+    if(selSpot&&selSpot.name===spot.name)renderAll(parsed);
+  })
+  .catch(function(err){
+    loadingSpot=null;
+    showError(err.message);
+  });
+}
+
+function parseSMHI(json){
+  var series=json.timeSeries||[];
+  var now=new Date();
+  var moments=series.map(function(ts){
+    var t=new Date(ts.validTime);
+    var p={};
+    ts.parameters.forEach(function(x){p[x.name]=x.values[0];});
+    var ws=p["ws"]||0,wd=p["wd"]||0,gust=p["gust"]||ws;
+    return{time:t,ws:ws,wd:wd,gust:gust,wh:windToWH(ws)};
+  });
+  // current
+  var cur=moments[0];
+  for(var i=0;i<moments.length;i++){if(moments[i].time>=now){cur=moments[i];break;}}
+  // days
+  var dayMap={};
+  moments.forEach(function(m){
+    var k=m.time.toLocaleDateString("sv-SE");
+    if(!dayMap[k])dayMap[k]={date:m.time,moments:[]};
+    dayMap[k].moments.push(m);
+  });
+  var days=Object.keys(dayMap).slice(0,7).map(function(k,i){
+    var ms=dayMap[k].moments;
+    var maxWH=Math.max.apply(null,ms.map(function(x){return x.wh;}));
+    var maxWS=Math.max.apply(null,ms.map(function(x){return x.ws;}));
+    var peak=ms.reduce(function(b,c){return c.ws>b.ws?c:b;},ms[0]);
+    return{
+      date:dayMap[k].date,moments:ms,maxWH:maxWH,maxWS:maxWS,peak:peak,
+      label:i===0?"Idag":i===1?"Imorgon":dayMap[k].date.toLocaleDateString("sv-SE",{weekday:"short"}).toUpperCase(),
+    };
+  });
+  return{current:cur,days:days,now:now};
+}
+
+// ── RENDER ALL ──
+function renderAll(d){
+  renderHero(d);
+  renderDayStrip(d);
+  renderHourTable(d);
+  renderSidebar(d);
+  renderWindChart(d);
+}
+
+function renderHero(d){
+  if(!selSpot)return;
+  document.getElementById("heroTitle").textContent=selSpot.name.toUpperCase();
+  document.getElementById("heroSub").textContent=selSpot.region+" · "+selSpot.lat+"°N "+selSpot.lon+"°Ö";
+  var sc=whScore(d.current.wh);
+  var rb=document.getElementById("ratingBox");
+  rb.style.display="block";
+  document.getElementById("ratingStars").innerHTML=stars(sc);
+  document.getElementById("ratingWord").textContent=scoreRating(sc);
+  document.getElementById("ratingWord").style.color=scoreColor(sc);
+}
+
+function renderDayStrip(d){
+  var strip=document.getElementById("daystrip");
+  strip.innerHTML=d.days.map(function(day,i){
+    var sc=whScore(day.maxWH);
+    var col=scoreColor(sc);
+    return'<div class="day-tab'+(i===selDay?" active":"")+'" onclick="selDay='+i+';renderHourTable(window._lastData);renderWindChart(window._lastData)">'
+      +'<div class="dt-name">'+day.label+'</div>'
+      +'<div class="dt-wave">'+day.maxWH.toFixed(1)+'<small style="font-size:12px;color:var(--muted)"> m</small></div>'
+      +'<div class="dt-wind">'+day.maxWS.toFixed(0)+' m/s</div>'
+      +'<div class="dt-bar" style="background:'+col+'"></div>'
+      +'</div>';
+  }).join("");
+  window._lastData=d;
+}
+
+function renderHourTable(d){
+  var day=d.days[selDay]||d.days[0];
+  var moments=day.moments||[];
+  var now=d.now;
+
+  // up to 12 moments (hourly-ish)
+  var show=[];
+  var step=Math.max(1,Math.floor(moments.length/12));
+  for(var i=0;i<moments.length&&show.length<12;i+=step)show.push(moments[i]);
+
+  var nowIdx=-1;
+  show.forEach(function(m,i){if(nowIdx<0&&m.time>=now)nowIdx=i;});
+
+  var rows=show.map(function(m,i){
+    var sc=whScore(m.wh);
+    var col=scoreColor(sc);
+    var isNow=i===nowIdx;
+    var tStr=m.time.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"});
+    return'<tr class="'+(isNow?"now-row":"")+'">'
+      +'<td><span class="ht-time">'+(isNow?'<span style="color:var(--accent)">▶ </span>':'')+tStr+'</span></td>'
+      +'<td><span class="ht-wave">~'+m.wh.toFixed(1)+'<small>m</small></span></td>'
+      +'<td><span class="ht-period">'+m.ws.toFixed(1)+'<small> m/s</small></span></td>'
+      +'<td><span class="ht-wind">'+windArrow(m.wd)+'<span>'+Math.round(m.wd)+'°</span></span><div class="ht-dir">'+d2c(m.wd)+'</div></td>'
+      +'<td>'+pillHtml(sc)+'</td>'
+      +'</tr>';
+  }).join("");
+
+  document.getElementById("hourBody").innerHTML=
+    '<table class="hour-table">'
+    +'<thead><tr>'
+    +'<th>TID</th><th>VÅGHÖJD</th><th>VIND</th><th>RIKTNING</th><th>STATUS</th>'
+    +'</tr></thead>'
+    +'<tbody>'+rows+'</tbody>'
+    +'</table>';
+
+  document.getElementById("updatedAt").textContent="Uppdaterad "+d.now.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"});
+}
+
+function renderWindChart(d){
+  var wc=document.getElementById("windCard");
+  wc.style.display="block";
+  var day=d.days[selDay]||d.days[0];
+  var moments=day.moments||[];
+  var maxWS=Math.max.apply(null,moments.map(function(x){return x.ws;}));
+  if(maxWS<0.5)maxWS=1;
+
+  var step=Math.max(1,Math.floor(moments.length/16));
+  var show=[];
+  for(var i=0;i<moments.length&&show.length<16;i+=step)show.push(moments[i]);
+
+  var chart=show.map(function(m){
+    var pct=(m.ws/maxWS*100).toFixed(0);
+    var sc=whScore(m.wh);
+    var col=scoreColor(sc);
+    var lbl=m.time.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"});
+    return'<div class="wc-bar-wrap">'
+      +'<div class="wc-val">'+m.ws.toFixed(0)+'</div>'
+      +'<div class="wc-bar-bg" style="flex:1;width:100%;display:flex;align-items:flex-end">'
+      +'<div class="wc-bar" style="width:100%;height:'+pct+'%;background:'+col+'"></div></div>'
+      +'<div class="wc-label">'+lbl.replace(":","<br>")+'</div>'
+      +'</div>';
+  }).join("");
+  document.getElementById("windChart").innerHTML=chart;
+}
+
+function renderSidebar(d){
+  var sc=document.getElementById("sideCard");
+  sc.style.display="block";
+  var cur=d.current;
+  var s=whScore(cur.wh);
+  var col=scoreColor(s);
+
+  document.getElementById("sideTime").textContent=
+    cur.time.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"});
+
+  document.getElementById("infoGrid").innerHTML=
+    box("~"+cur.wh.toFixed(1)+" m","Våghöjd")
+    +box(cur.ws.toFixed(1)+" m/s","Vindstyrka")
+    +box(cur.gust.toFixed(1)+" m/s","Byvind")
+    +box(d2c(cur.wd),"Riktning");
+
+  document.getElementById("compassWrap").innerHTML=compass(cur.wd);
+
+  document.getElementById("condList").innerHTML=
+    condRow("🌊","Förhållanden","<span style='color:"+col+";font-weight:700'>"+scoreRating(s)+"</span>")
+    +condRow("💨","Vind",cur.ws.toFixed(1)+" m/s "+d2c(cur.wd))
+    +condRow("🌬️","Byar",cur.gust.toFixed(1)+" m/s")
+    +condRow("📍","Riktning",Math.round(cur.wd)+"° "+d2c(cur.wd));
+}
+
+function box(val,lbl){
+  return'<div class="info-box"><div class="ib-val">'+val+'</div><div class="ib-lbl">'+lbl+'</div></div>';
+}
+function condRow(icon,lbl,val){
+  return'<div class="cond-row">'
+    +'<div class="cond-icon" style="background:var(--bg)">'+icon+'</div>'
+    +'<div><div class="cond-label">'+lbl+'</div><div class="cond-val">'+val+'</div></div>'
+    +'</div>';
+}
+
+function showLoading(){
+  document.getElementById("hourBody").innerHTML='<div class="load-center"><div class="spin"></div><div class="load-txt">Hämtar SMHI-data…</div></div>';
+  document.getElementById("daystrip").innerHTML='';
+  document.getElementById("ratingBox").style.display="none";
+  document.getElementById("sideCard").style.display="none";
+  document.getElementById("windCard").style.display="none";
+  document.getElementById("heroTitle").textContent=selSpot?selSpot.name.toUpperCase():"—";
+  document.getElementById("heroSub").textContent="Hämtar prognos…";
+}
+function showError(msg){
+  document.getElementById("hourBody").innerHTML='<div class="err-msg">⚠ Kunde inte hämta data<small>'+msg+'</small></div>';
+}
+
+// ── BOOT ──
+buildSpotBtns();
+// Auto-load first spot
+chooseSpot(0);
+</script>
+</body>
+</html>
